@@ -1,0 +1,190 @@
+{
+  "groups": [
+    {
+      "name": "dream.file",
+      "type": "com.dream.common.file.config.FileProperties",
+      "sourceType": "com.dream.common.file.config.FileProperties",
+      "description": "文件模块配置（模块总开关、存储类型列表、默认桶名及各存储实现参数）。"
+    },
+    {
+      "name": "dream.file.local",
+      "type": "com.dream.common.file.config.FileProperties$Local",
+      "sourceType": "com.dream.common.file.config.FileProperties",
+      "description": "本地文件存储配置。"
+    },
+    {
+      "name": "dream.file.minio",
+      "type": "com.dream.common.file.config.FileProperties$Minio",
+      "sourceType": "com.dream.common.file.config.FileProperties",
+      "description": "MinIO 对象存储配置。"
+    },
+    {
+      "name": "dream.file.fast",
+      "type": "com.dream.common.file.config.FileProperties$Fast",
+      "sourceType": "com.dream.common.file.config.FileProperties",
+      "description": "FastDFS 文件存储配置。"
+    }
+  ],
+  "properties": [
+    {
+      "name": "dream.file.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "文件模块总开关，关闭后不注册文件上传服务与任何存储实现。",
+      "sourceType": "com.dream.common.file.config.FileProperties"
+    },
+    {
+      "name": "dream.file.types",
+      "type": "java.util.List<java.lang.String>",
+      "description": "启用的存储类型列表（按顺序），支持枚举值（minio）或枚举名（MINIO），不区分大小写；业务上传未指定存储类型时按顺序取第一个可用类型；未配置时优先首个可用的非本地存储，否则使用本地存储。",
+      "sourceType": "com.dream.common.file.config.FileProperties"
+    },
+    {
+      "name": "dream.file.default-bucket",
+      "type": "java.lang.String",
+      "defaultValue": "file",
+      "description": "默认桶名（业务分组），业务上传未指定桶名时使用该值，最终路径为 /桶名/yyyy/MM/dd/文件名。",
+      "sourceType": "com.dream.common.file.config.FileProperties"
+    },
+    {
+      "name": "dream.file.local.base-path",
+      "type": "java.lang.String",
+      "description": "本地存储根目录，必须为绝对路径（如 D:/dream/file 或 /data/dream/file）；未配置或为相对路径时本地存储操作将抛出配置错误。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Local"
+    },
+    {
+      "name": "dream.file.local.access-url-prefix",
+      "type": "java.lang.String",
+      "description": "本地文件访问前缀，例如 /files 或 https://cdn.example.com；为空时不返回访问地址。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Local"
+    },
+    {
+      "name": "dream.file.minio.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "是否启用 MinIO 存储。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Minio"
+    },
+    {
+      "name": "dream.file.minio.endpoint",
+      "type": "java.lang.String",
+      "description": "MinIO 服务地址，需带协议，如 http://127.0.0.1:9000；配置后才注册 MinIO 存储实现。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Minio"
+    },
+    {
+      "name": "dream.file.minio.access-key",
+      "type": "java.lang.String",
+      "description": "MinIO Access Key。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Minio"
+    },
+    {
+      "name": "dream.file.minio.secret-key",
+      "type": "java.lang.String",
+      "description": "MinIO Secret Key。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Minio"
+    },
+    {
+      "name": "dream.file.minio.bucket",
+      "type": "java.lang.String",
+      "defaultValue": "dream",
+      "description": "MinIO 默认桶名；业务上传指定桶名时以业务桶名为准（桶不存在时按 auto-create-bucket 自动创建），保证 FileInfo 中保存的桶名与实际存储桶一致。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Minio"
+    },
+    {
+      "name": "dream.file.minio.region",
+      "type": "java.lang.String",
+      "description": "MinIO 区域，可选。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Minio"
+    },
+    {
+      "name": "dream.file.minio.auto-create-bucket",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "桶不存在时是否自动创建。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Minio"
+    },
+    {
+      "name": "dream.file.minio.access-url-prefix",
+      "type": "java.lang.String",
+      "description": "MinIO 文件访问前缀，可选；为空时默认使用 endpoint/桶名/对象名。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Minio"
+    },
+    {
+      "name": "dream.file.fast.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "是否启用 FastDFS 存储。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Fast"
+    },
+    {
+      "name": "dream.file.fast.trackers",
+      "type": "java.util.List<java.lang.String>",
+      "description": "FastDFS tracker 服务地址列表，格式 ip:port，如 192.168.1.2:22122；至少配置一个，否则 FastDFS 存储视为不可用。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Fast"
+    },
+    {
+      "name": "dream.file.fast.group",
+      "type": "java.lang.String",
+      "description": "FastDFS 上传分组（桶名），可选；配置后上传到指定 group，不配置由 tracker 自动分配。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Fast"
+    },
+    {
+      "name": "dream.file.fast.so-timeout",
+      "type": "java.lang.Integer",
+      "defaultValue": 3000,
+      "description": "FastDFS 读取超时（毫秒）。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Fast"
+    },
+    {
+      "name": "dream.file.fast.connect-timeout",
+      "type": "java.lang.Integer",
+      "defaultValue": 3000,
+      "description": "FastDFS 连接超时（毫秒）。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Fast"
+    },
+    {
+      "name": "dream.file.fast.charset",
+      "type": "java.lang.String",
+      "defaultValue": "UTF-8",
+      "description": "FastDFS 协议字符集。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Fast"
+    },
+    {
+      "name": "dream.file.fast.access-url-prefix",
+      "type": "java.lang.String",
+      "description": "FastDFS 文件访问前缀，可选；为空时不返回访问地址。",
+      "sourceType": "com.dream.common.file.config.FileProperties$Fast"
+    }
+  ],
+  "hints": [
+    {
+      "name": "dream.file.types",
+      "values": [
+        {
+          "value": "local",
+          "description": "本地存储"
+        },
+        {
+          "value": "minio",
+          "description": "MinIO 对象存储"
+        },
+        {
+          "value": "fastdfs",
+          "description": "FastDFS"
+        },
+        {
+          "value": "aliyun",
+          "description": "阿里云 OSS"
+        },
+        {
+          "value": "tencent",
+          "description": "腾讯云 COS"
+        },
+        {
+          "value": "qiniu",
+          "description": "七牛云 Kodo"
+        }
+      ]
+    }
+  ]
+}

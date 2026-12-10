@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dream.standalone.system.menu.mapper.SysMenuMapper">
+
+    <resultMap id="BaseResultMap" type="com.dream.standalone.system.menu.entity.SysMenu">
+        <id column="id" property="id"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="ancestors" property="ancestors"/>
+        <result column="menu_type" property="menuType"/>
+        <result column="menu_name" property="menuName"/>
+        <result column="button_label" property="buttonLabel"/>
+        <result column="page_key" property="pageKey"/>
+        <result column="perms" property="perms"/>
+        <result column="click" property="click"/>
+        <result column="head_label" property="headLabel"/>
+        <result column="btn_type" property="btnType"/>
+        <result column="button_position" property="buttonPosition"/>
+        <result column="icon" property="icon"/>
+        <result column="route" property="route"/>
+        <result column="component" property="component"/>
+        <result column="redirect" property="redirect"/>
+        <result column="sort_no" property="sortNo"/>
+        <result column="is_external" property="isExternal"/>
+        <result column="is_blank" property="isBlank"/>
+        <result column="is_visible" property="isVisible"/>
+        <result column="is_cache" property="isCache"/>
+        <result column="remark" property="remark"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, parent_id, ancestors, menu_type, menu_name, button_label, page_key, perms, click, head_label,
+        btn_type, button_position, icon, route, component, redirect,
+        sort_no, is_external, is_blank, is_visible, is_cache, remark, status,
+        create_by, create_time, update_by, update_time, deleted
+    </sql>
+
+    <select id="selectByRoleId" resultMap="BaseResultMap">
+        SELECT DISTINCT m.* FROM sys_menu m
+        INNER JOIN sys_role_menu rm ON rm.menu_id = m.id
+        INNER JOIN sys_role r ON r.id = rm.role_id
+        WHERE rm.role_id = #{roleId} AND m.deleted = 0 AND m.status = '0'
+        ORDER BY m.parent_id, m.sort_no
+    </select>
+
+    <select id="selectPermsByRoleIds" resultType="java.lang.String">
+        SELECT DISTINCT m.perms FROM sys_menu m
+        INNER JOIN sys_role_menu rm ON rm.menu_id = m.id
+        INNER JOIN sys_role r ON r.id = rm.role_id
+        WHERE rm.role_id IN
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+        AND m.menu_type = 'F' AND m.perms IS NOT NULL AND m.perms != ''
+        AND m.deleted = 0 AND m.status = '0'
+    </select>
+
+    <select id="selectAllEnabled" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_menu
+        WHERE deleted = 0 AND status = '0'
+        ORDER BY parent_id, sort_no
+    </select>
+
+    <!-- 可渲染按钮：click 非空，通过 parent_id 关联到 C 类菜单的 page_key -->
+    <select id="selectButtonsByPageKey" resultMap="BaseResultMap">
+        SELECT b.* FROM sys_menu b
+        INNER JOIN sys_menu p ON p.id = b.parent_id
+        WHERE p.menu_type = 'C' AND p.page_key = #{pageKey}
+          AND p.deleted = 0 AND p.status = '0'
+          AND b.menu_type = 'F' AND b.deleted = 0 AND b.status = '0'
+          AND b.click IS NOT NULL AND b.click != ''
+        ORDER BY b.sort_no, b.id
+    </select>
+
+</mapper>

@@ -1,0 +1,15 @@
+# ==================== dev 环境配置 ====================
+
+
+# ==================== MyBatis-Plus ====================
+
+
+# ==================== Sa-Token（开发环境简化） ====================
+sa-token:
+  token-name: token
+  timeout: 2592000
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: true

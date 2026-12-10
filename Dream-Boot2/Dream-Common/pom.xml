@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.dream</groupId>
+        <artifactId>dream</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>dream-common</artifactId>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>dream-common-core</module>
+        <module>dream-common-tool</module>
+        <module>dream-common-framework</module>
+        <module>dream-common-advice</module>
+        <module>dream-common-data</module>
+        <module>dream-common-security</module>
+        <module>dream-common-generator</module>
+        <module>dream-common-file</module>
+
+    </modules>
+
+    <properties>
+        <!-- 工程统一版本号：与父工程 com.dream:dream 的 dream.version 保持一致，供各模块 dependencyManagement 使用 -->
+        <dream.version>1.0.0</dream.version>
+    </properties>
+
+    <description>
+        通用模块
+    </description>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.dream</groupId>
+                <artifactId>dream-common-core</artifactId>
+                <version>${dream.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.dream</groupId>
+                <artifactId>dream-common-tool</artifactId>
+                <version>${dream.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.dream</groupId>
+                <artifactId>dream-common-framework</artifactId>
+                <version>${dream.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.dream</groupId>
+                <artifactId>dream-common-advice</artifactId>
+                <version>${dream.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.dream</groupId>
+                <artifactId>dream-common-data</artifactId>
+                <version>${dream.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.dream</groupId>
+                <artifactId>dream-common-generator</artifactId>
+                <version>${dream.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.dream</groupId>
+                <artifactId>dream-common-security</artifactId>
+                <version>${dream.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.dream</groupId>
+                <artifactId>dream-common-file</artifactId>
+                <version>${dream.version}</version>
+            </dependency>
+
+        </dependencies>
+
+    </dependencyManagement>
+
+
+</project>

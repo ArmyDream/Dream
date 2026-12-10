@@ -1,0 +1,148 @@
+# application.yml
+spring:
+  application:
+    name: dream-standalone
+  profiles:
+    active: dev
+  # 文件上传大小限制（与前端选择文件的 100MB 上限保持一致）
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  datasource:
+    # 激活 Druid 连接池（dream-common-data 传递依赖）
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://192.168.1.108:3306/ai_demo?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useServerPrepStmts=false&rewriteBatchedStatements=true
+    username: root
+    password: root
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1 FROM DUAL
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+#  redis:
+#    host: 192.168.10.201
+#    port: 6379
+#    database: 0
+#    password: 123456
+#    timeout: 5s
+#
+# 集群 / 负载均衡部署：登录会话已统一交给 CachesUtils（见 CachesSaTokenDao），
+# 上线多实例时只需：① standalone pom 显式引入 spring-boot-starter-data-redis
+# （framework 里的 redis 依赖是 optional，不会传递下来）；② 放开上面的 spring.redis 配置；
+# ③ 增加 dream.cache.type: REDIS 与 dream.cache.fallback-enabled: false
+# —— 登录态绝不能降级到本机 Caffeine，否则 token / SaSession / 用户档案只在签发实例可见。
+# 单机部署保持默认 AUTO（无 Redis 依赖时自动用 Caffeine），无需改动。
+
+server:
+  port: 9058
+
+# ====================== ↓↓↓↓↓↓ 日志 log4j ↓↓↓↓↓↓ ======================
+
+logging:
+  custom:
+    package: com.dream # 自定义包
+    console: true # 控制台输出
+  level: #TRACE, DEBUG, INFO, WARN, ERROR, FATAL
+    root: INFO
+    biz: TRACE
+  config: classpath:logback-spring.xml
+#  file:
+#    path: logs/${spring.application.name}
+  logback:
+    rollingpolicy:
+      max-history: 30
+      max-file-size: 200MB
+      total-size-cap: 10GB
+
+# ====================== ↓↓↓↓↓↓ 鉴权sa-token ↓↓↓↓↓↓ ======================
+sa-token:
+  # token 名称（同时也是 cookie 名称）
+  token-name: token
+  # token 有效期（单位：秒） 默认30天，-1 代表永久有效
+  timeout: 2592000
+  # token 最低活跃频率（单位：秒），如果 token 超过此时间没有访问系统就会被冻结，默认-1 代表不限制，永不冻结
+  active-timeout: -1
+  # 是否允许同一账号多地同时登录 （为 true 时允许一起登录, 为 false 时新登录挤掉旧登录）
+  is-concurrent: true
+  # 在多人登录同一账号时，是否共用一个 token （为 true 时所有登录共用一个 token, 为 false 时每次登录新建一个 token）
+  is-share: false
+  # token 风格（默认可取值：uuid、simple-uuid、random-32、random-64、random-128、tik）
+  token-style: uuid
+  # 是否输出操作日志
+  is-log: true
+
+# ==================== MyBatis-Plus ====================
+mybatis-plus:
+  # Mapper XML 与接口同包（com.dream.standalone.**.mapper.xml）
+  mapper-locations: classpath*:com/dream/standalone/**/mapper/xml/*Mapper.xml
+  type-aliases-package: com.dream.standalone.**.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: ASSIGN_ID
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      table-underline: true
+
+# ====================== ↓↓↓↓↓↓ dream ↓↓↓↓↓↓ ======================
+dream:
+  cache:
+    double-delete:
+      enabled: false
+  advice:
+    exception:
+      enabled: true
+    response:
+      enabled: true
+      ignore-response-path: /demo/ignorePath
+  filter:
+    trace:
+      enabled: true
+  security:
+    enabled: true
+    filter:
+      enabled: true
+      check-login: true
+      exclude-paths:
+        - /auth/login
+        - /auth/logout
+        - /captcha/**
+        - /swagger-ui/**
+        - /static/**
+        - /favicon.ico
+        - /actuator/**
+        - /heartbeat
+  # ==================== 文件上传（local + fastdfs） ====================
+  file:
+    enabled: true
+    # 启用的存储类型（顺序即默认优先级）：未指定时用第一个 local，业务可显式指定 fastdfs
+    types: local,fastdfs
+    # 默认桶名（业务分组），最终路径：/桶名/yyyy/MM/dd/文件名
+    default-bucket: dream
+    local:
+      # 本地存储根目录，必须为绝对路径（按实际环境修改）
+      base-path: E:/dream/file
+      # 预留的访问前缀，实际预览/下载走 /system/file/preview、/system/file/download
+      access-url-prefix: /files
+    fast:
+      enabled: true
+      # FastDFS tracker 地址（ip:port），按实际环境修改
+      trackers:
+        - 192.168.1.108:22122
+      # 上传分组（桶名），按实际 FastDFS 分组修改；留空则由 tracker 自动分配
+      group: group1
+      so-timeout: 3000
+      connect-timeout: 3000
+      charset: UTF-8

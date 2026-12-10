@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.dream</groupId>
+        <artifactId>dream-common</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>dream-common-file</artifactId>
+
+    <description>
+        文件处理公共模块，提供统一的文件上传、下载及存储能力封装。
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.dream</groupId>
+            <artifactId>dream-common-framework</artifactId>
+        </dependency>
+
+        <!-- MinIO 对象存储：可选依赖，未引入时存储实现按 @ConditionalOnClass 自动跳过 -->
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- FastDFS 文件存储：可选依赖，未引入时存储实现按 @ConditionalOnClass 自动跳过 -->
+        <dependency>
+            <groupId>com.github.tobato</groupId>
+            <artifactId>fastdfs-client</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+    </dependencies>
+
+</project>

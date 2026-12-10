@@ -1,0 +1,373 @@
+{
+  "groups": [
+    {
+      "name": "dream.filter.trace",
+      "description": "链路追踪过滤器配置",
+      "type": "com.dream.common.framework.config.FilterAutoConfig",
+      "sourceType": "com.dream.common.framework.config.FilterAutoConfig"
+    },
+    {
+      "name": "dream.filter.access-log",
+      "description": "请求访问日志过滤器配置",
+      "type": "com.dream.common.framework.config.FilterAutoConfig",
+      "sourceType": "com.dream.common.framework.config.FilterAutoConfig"
+    },
+    {
+      "name": "dream.filter.security-header",
+      "description": "安全响应头过滤器配置",
+      "type": "com.dream.common.framework.config.SecurityHeaderProperties",
+      "sourceType": "com.dream.common.framework.config.SecurityHeaderProperties"
+    },
+    {
+      "name": "logging.custom",
+      "description": "自定义日志配置（dream-common-logback.xml 片段读取，需应用显式 include）"
+    },
+    {
+      "name": "dream.cache",
+      "description": "统一缓存配置（Redis 优先，不可用降级 Caffeine）",
+      "type": "com.dream.common.framework.cache.config.CacheProperties",
+      "sourceType": "com.dream.common.framework.cache.config.CacheProperties"
+    },
+    {
+      "name": "dream.cache.redis",
+      "description": "Redis 子配置（熔断探活）",
+      "type": "com.dream.common.framework.cache.config.CacheProperties$Redis",
+      "sourceType": "com.dream.common.framework.cache.config.CacheProperties"
+    },
+    {
+      "name": "dream.cache.double-delete",
+      "description": "延时双删注解切面配置",
+      "type": "com.dream.common.framework.cache.config.CacheProperties$DoubleDelete",
+      "sourceType": "com.dream.common.framework.cache.config.CacheProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "dream.websocket.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 WebSocket 自动装配（端点 /ws/{group}/{userId}）。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.websocket.auth-enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否强制 WebSocket 握手鉴权。容器中没有 WebSocketHandshakeAuthenticator 实现时：true 拒绝所有握手（失败关闭，默认），false 放行未鉴权连接（仅限内网/压测）。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.websocket.allowed-origins",
+      "type": "java.util.List<java.lang.String>",
+      "description": "允许跨源握手的 Origin 白名单，逗号分隔；留空表示仅允许同源连接（默认，不再使用 \"*\"）。",
+      "defaultValue": []
+    },
+    {
+      "name": "dream.filter.trace.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用链路追踪过滤器（在 MDC 中注入 traceId）。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.filter.access-log.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用请求访问日志过滤器。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.filter.security-header.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用安全响应头过滤器。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.filter.security-header.content-type-options",
+      "type": "java.lang.String",
+      "description": "X-Content-Type-Options 头值，空字符串则不输出。",
+      "defaultValue": "nosniff"
+    },
+    {
+      "name": "dream.filter.security-header.frame-options",
+      "type": "java.lang.String",
+      "description": "X-Frame-Options 头值，空字符串则不输出。",
+      "defaultValue": "SAMEORIGIN"
+    },
+    {
+      "name": "dream.filter.security-header.xss-protection",
+      "type": "java.lang.String",
+      "description": "X-XSS-Protection 头值，空字符串则不输出。",
+      "defaultValue": "1; mode=block"
+    },
+    {
+      "name": "dream.filter.security-header.strict-transport-security",
+      "type": "java.lang.String",
+      "description": "Strict-Transport-Security 头值，默认空（不输出）；HTTPS 场景可配置如 max-age=31536000; includeSubDomains; preload。",
+      "defaultValue": ""
+    },
+    {
+      "name": "dream.filter.security-header.referrer-policy",
+      "type": "java.lang.String",
+      "description": "Referrer-Policy 头值，控制 Referer 发送策略。可选：no-referrer / same-origin / strict-origin-when-cross-origin 等。默认空（不输出）。",
+      "defaultValue": ""
+    },
+    {
+      "name": "dream.filter.security-header.content-security-policy",
+      "type": "java.lang.String",
+      "description": "Content-Security-Policy 头值，限制资源加载来源。示例：default-src 'self'。默认空（不输出）。",
+      "defaultValue": ""
+    },
+    {
+      "name": "dream.filter.security-header.x-permitted-cross-domain-policies",
+      "type": "java.lang.String",
+      "description": "X-Permitted-Cross-Domain-Policies 头值，控制跨域策略文件（Flash/PDF）。可选：none / master-only / by-content-type / by-ftp-filename / all。",
+      "defaultValue": "master-only"
+    },
+    {
+      "name": "dream.filter.security-header.x-download-options",
+      "type": "java.lang.String",
+      "description": "X-Download-Options 头值，禁止 IE 自动打开下载文件。",
+      "defaultValue": "noopen"
+    },
+    {
+      "name": "dream.filter.security-header.cross-origin-embedder-policy",
+      "type": "java.lang.String",
+      "description": "Cross-Origin-Embedder-Policy (COEP) 头值。可选：unsafe-none / require-corp。默认空（不输出）。",
+      "defaultValue": ""
+    },
+    {
+      "name": "dream.filter.security-header.cross-origin-opener-policy",
+      "type": "java.lang.String",
+      "description": "Cross-Origin-Opener-Policy (COOP) 头值。可选：unsafe-none / same-origin-allow-popups / same-origin。默认空（不输出）。",
+      "defaultValue": ""
+    },
+    {
+      "name": "dream.filter.security-header.cross-origin-resource-policy",
+      "type": "java.lang.String",
+      "description": "Cross-Origin-Resource-Policy (CORP) 头值。可选：same-site / same-origin / cross-origin。",
+      "defaultValue": "cross-origin"
+    },
+    {
+      "name": "dream.filter.security-header.permissions-policy",
+      "type": "java.lang.String",
+      "description": "Permissions-Policy 头值，控制浏览器功能权限。示例：geolocation=(self),camera=(),microphone=()。默认空（不输出）。",
+      "defaultValue": ""
+    },
+    {
+      "name": "dream.filter.security-header.clear-site-data",
+      "type": "java.lang.String",
+      "description": "Clear-Site-Data 头值，清除浏览器数据。警告：每次响应均生效，通常仅用于登出接口。可选：cache / cookies / storage / executionContexts / *。默认空（不输出）。",
+      "defaultValue": ""
+    },
+    {
+      "name": "dream.filter.security-header.cache-control",
+      "type": "java.lang.String",
+      "description": "Cache-Control 头值。设为 no-cache 时同时输出 Expires: -1 和 Pragma: no-cache。默认空（不输出）。",
+      "defaultValue": ""
+    },
+    {
+      "name": "logging.custom.package",
+      "type": "java.lang.String",
+      "description": "业务包名，用于 logback-spring.xml 中业务 logger 的包路径匹配。",
+      "defaultValue": "com.dream"
+    },
+    {
+      "name": "logging.level.biz",
+      "type": "java.lang.String",
+      "description": "业务包日志级别（独立于 root 级别）。",
+      "defaultValue": "INFO"
+    },
+    {
+      "name": "logging.custom.console",
+      "type": "java.lang.Boolean",
+      "description": "是否启用控制台日志输出。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.framework.operation-log.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 @Log 操作日志切面。关闭后 @Log 注解不再产生任何日志（含默认 INFO 打印）。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.cache.type",
+      "type": "java.lang.String",
+      "description": "缓存类型：AUTO（Redis 优先，不可用降级 Caffeine，默认）/ REDIS（强制 Redis）/ CAFFEINE（强制本地）。",
+      "defaultValue": "AUTO"
+    },
+    {
+      "name": "dream.cache.fallback-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Redis 不可用时是否降级到 Caffeine（仅 type=AUTO 生效）。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.cache.default-expire",
+      "type": "java.lang.Long",
+      "description": "默认过期时间（秒）。",
+      "defaultValue": 180
+    },
+    {
+      "name": "dream.cache.redis.health-cooldown-seconds",
+      "type": "java.lang.Long",
+      "description": "Redis 熔断后再次探活的冷却时间（秒）。",
+      "defaultValue": 30
+    },
+    {
+      "name": "dream.cache.double-delete.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用注解延时双删切面。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.cache.double-delete.default-delay-ms",
+      "type": "java.lang.Long",
+      "description": "延时双删默认二次删除延时（毫秒）。",
+      "defaultValue": 500
+    },
+    {
+      "name": "dream.cache.redisson.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 Redisson 分布式锁（需引入 redisson 依赖）。连接配置复用 spring.redis.*。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.cache.query-cache.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 Controller 查询缓存切面。",
+      "defaultValue": true
+    }
+  ],
+  "hints": [
+    {
+      "name": "dream.filter.trace.enabled",
+      "values": [
+        {
+          "value": true,
+          "description": "启用链路追踪过滤器（默认）。"
+        },
+        {
+          "value": false,
+          "description": "禁用链路追踪过滤器。"
+        }
+      ]
+    },
+    {
+      "name": "dream.filter.access-log.enabled",
+      "values": [
+        {
+          "value": true,
+          "description": "启用请求访问日志过滤器（默认）。"
+        },
+        {
+          "value": false,
+          "description": "禁用请求访问日志过滤器。"
+        }
+      ]
+    },
+    {
+      "name": "dream.filter.security-header.enabled",
+      "values": [
+        {
+          "value": true,
+          "description": "启用安全响应头过滤器（默认）。"
+        },
+        {
+          "value": false,
+          "description": "禁用安全响应头过滤器。"
+        }
+      ]
+    },
+    {
+      "name": "logging.level.biz",
+      "values": [
+        {
+          "value": "TRACE",
+          "description": "TRACE 级别。"
+        },
+        {
+          "value": "DEBUG",
+          "description": "DEBUG 级别。"
+        },
+        {
+          "value": "INFO",
+          "description": "INFO 级别（默认）。"
+        },
+        {
+          "value": "WARN",
+          "description": "WARN 级别。"
+        },
+        {
+          "value": "ERROR",
+          "description": "ERROR 级别。"
+        }
+      ]
+    },
+    {
+      "name": "logging.custom.console",
+      "values": [
+        {
+          "value": true,
+          "description": "启用控制台输出（默认）。"
+        },
+        {
+          "value": false,
+          "description": "禁用控制台输出。"
+        }
+      ]
+    },
+    {
+      "name": "dream.cache.type",
+      "values": [
+        {
+          "value": "AUTO",
+          "description": "自动：Redis 在场优先，不可用降级 Caffeine（默认）。"
+        },
+        {
+          "value": "REDIS",
+          "description": "强制 Redis：不降级、不熔断，调用失败仅记 WARN 并返回默认值（不向业务层抛异常）。"
+        },
+        {
+          "value": "CAFFEINE",
+          "description": "强制本地 Caffeine。"
+        }
+      ]
+    },
+    {
+      "name": "dream.cache.double-delete.enabled",
+      "values": [
+        {
+          "value": true,
+          "description": "启用延时双删切面（默认）。"
+        },
+        {
+          "value": false,
+          "description": "禁用延时双删切面。"
+        }
+      ]
+    },
+    {
+      "name": "dream.cache.redisson.enabled",
+      "values": [
+        {
+          "value": true,
+          "description": "启用 Redisson 分布式锁（默认）。"
+        },
+        {
+          "value": false,
+          "description": "禁用 Redisson 分布式锁。"
+        }
+      ]
+    },
+    {
+      "name": "dream.cache.query-cache.enabled",
+      "values": [
+        {
+          "value": true,
+          "description": "启用 Controller 查询缓存切面（默认）。"
+        },
+        {
+          "value": false,
+          "description": "禁用 Controller 查询缓存切面。"
+        }
+      ]
+    }
+  ]
+}

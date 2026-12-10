@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <link rel="icon" href="<%= BASE_URL %>favicon.ico">
+    <title>Dream Admin</title>
+    <!-- 早于 bundle 落 theme 属性，深色/护眼用户硬刷新时不会先闪一次浅色底。
+         auto 解析与 src/utils/theme.js 的 resolveMode 一致；脏 mode 命中不到任何 CSS 规则，自然回落 :root 浅色 -->
+    <script>
+      (function () {
+        try {
+          var mode = JSON.parse(localStorage.getItem('dream-theme') || '{}').mode || 'light'
+          if (mode === 'auto') {
+            mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          }
+          document.documentElement.setAttribute('theme', mode)
+        } catch (e) { /* 存储不可用时用 :root 浅色默认 */ }
+      })()
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <strong>请开启 JavaScript 后再访问本系统。</strong>
+    </noscript>
+    <div id="app"></div>
+  </body>
+</html>

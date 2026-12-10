@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dream.standalone.system.post.mapper.SysPostMapper">
+
+    <resultMap id="BaseResultMap" type="com.dream.standalone.system.post.entity.SysPost">
+        <id column="id" property="id"/>
+        <result column="post_code" property="postCode"/>
+        <result column="post_name" property="postName"/>
+        <result column="sort_no" property="sortNo"/>
+        <result column="remark" property="remark"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, post_code, post_name, sort_no, remark, status,
+        create_by, create_time, update_by, update_time, deleted
+    </sql>
+
+    <select id="selectByPostCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_post
+        WHERE post_code = #{postCode} AND deleted = 0
+    </select>
+
+    <select id="selectPostIdsByUserId" resultType="java.lang.String">
+        SELECT up.post_id FROM sys_user_post up
+        INNER JOIN sys_user u ON u.id = up.user_id
+        WHERE up.user_id = #{userId}
+    </select>
+
+    <select id="selectUserIdsByPostId" resultType="java.lang.String">
+        SELECT up.user_id FROM sys_user_post up
+        INNER JOIN sys_post p ON p.id = up.post_id
+        WHERE up.post_id = #{postId}
+    </select>
+
+    <select id="countUsersByPostId" resultType="int">
+        SELECT COUNT(*) FROM sys_user_post up
+        INNER JOIN sys_post p ON p.id = up.post_id
+        WHERE up.post_id = #{postId}
+    </select>
+
+    <insert id="insertUserPosts">
+        INSERT INTO sys_user_post (user_id, post_id) VALUES
+        <foreach collection="postIds" item="postId" separator=",">
+            (#{userId}, #{postId})
+        </foreach>
+    </insert>
+
+    <delete id="deleteUserPosts">
+        DELETE FROM sys_user_post up
+        WHERE up.user_id = #{userId}
+          AND EXISTS (
+            SELECT 1 FROM sys_user u
+            WHERE u.id = up.user_id AND u.tenant_id = #{tenantId}
+          )
+    </delete>
+
+    <select id="selectAllUserPosts" resultType="com.dream.standalone.system.post.entity.SysUserPost">
+        SELECT id, user_id, post_id, create_by, create_time
+        FROM sys_user_post
+    </select>
+
+</mapper>

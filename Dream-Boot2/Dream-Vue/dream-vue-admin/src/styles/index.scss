@@ -1,0 +1,1109 @@
+/**
+ * 全局样式：基础重置 + 主题 CSS 变量 + 通用工具类 + 暗色适配
+ */
+@use './variables.scss' as *;
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  /* 业务系统字体栈：西文优先取系统 UI 字体，中文回退苹方/雅黑。
+     注意两者会命中不同字体、字面高度不一致，列表单元格单独统一（见 .el-table .cell） */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* 主布局激活时锁定整页滚动：滚动交给 .app-main 等内部容器，
+   底部版权开启导致的高度差不会再冒出浏览器窗口级上下滚动条。
+   独立页面（登录/注册/404）不挂此 class，保持正常页面滚动。 */
+body.app-layout-lock {
+  overflow: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: var(--el-color-primary, #409eff);
+}
+
+/* 全局滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 通用卡片容器 */
+.app-card {
+  background: var(--color-card-bg);
+  color: var(--color-text);
+  padding: 15px;
+  border-radius: var(--radius-base);
+  border: 1px solid var(--color-border-light);
+  box-shadow: var(--shadow-card);
+}
+
+/* 查询区：外层 .app-card 已是卡片，此处不再叠加内边距；
+   Element inline 表单默认 22px 行距偏大，压到 8px 后用虚线与表格分隔，避免大片空白。
+   间距统一由 .search-form 自身给出，外层 .search-form-wrap 不再追加，否则两层 margin 叠加 */
+.search-form {
+  margin-bottom: 10px;
+  border-bottom: 1px dashed var(--color-border-light);
+}
+/* 选择器加一层类名以压过 Element 的 .el-form--inline .el-form-item */
+.search-form.el-form--inline .el-form-item {
+  margin-bottom: 8px;
+}
+/* Element UI 2.x 没有 yearrange 面板，SearchField 用两个 year 选择器拼出年份区间 */
+.search-field .year-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.search-field .year-range .el-date-editor {
+  flex: 1;
+  min-width: 0;
+}
+.search-field .year-range-separator {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+/* 表格工具栏 */
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.table-toolbar .left,
+.table-toolbar .right {
+  display: flex;
+  align-items: center;
+}
+/* 工具栏圆形图标按钮收紧：Element 默认按钮间距 10px 对单图标偏松 */
+.table-toolbar .right .el-button + .el-button {
+  margin-left: 6px;
+}
+/* 工具栏接管的查询/重置/展开：与右侧图标组之间留一段分隔 */
+.table-toolbar .toolbar-search-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 10px;
+}
+/* 常驻主题主色：Element 的 .el-button--text:focus 会把灰色按钮变主色，造成「点一下才变色」 */
+.table-toolbar .toolbar-toggle-btn.el-button--text {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 2px;
+  font-size: 12px;
+  color: var(--el-color-primary, #409eff);
+  &:hover,
+  &:focus {
+    color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.8);
+  }
+}
+/* 查询区与工具栏共用的细线展开箭头：currentColor 跟随主题主色。
+   外层按参考的 bounce 做间歇式「向上弹跳」，内层负责展开/收起时的 180° 平滑旋转，互不干扰；
+   flex 居中 + 视觉重心补偿，保证图标和文字在同一中线上。 */
+.dream-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  /* chevron 旋转后视觉重心略偏下，上移一点与文字中线对齐 */
+  margin-top: -2px;
+  line-height: 0;
+  vertical-align: middle;
+  animation: dream-chevron-bounce 1.4s ease-in-out infinite;
+}
+.dream-chevron .chevron-mark {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.toggle-btn.is-expanded .chevron-mark,
+.toolbar-toggle-btn.is-expanded .chevron-mark {
+  transform: rotate(225deg);
+}
+/* 参考 layout.scss 的 bounce：静止 → 向上弹到最高 → 回落一半 → 归位，只朝上抖 */
+@keyframes dream-chevron-bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(calc(-1 * var(--chevron-bob-distance, 4px))); }
+  60% { transform: translateY(calc(-0.5 * var(--chevron-bob-distance, 4px))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dream-chevron { animation: none; }
+  .chevron-mark { transition: none; }
+}
+/* 列设置 / 操作列设置弹窗里的次要说明，统一另起一行跟在控件下方。
+   注意：弹窗改用 BaseDialog 后会 append-to-body，脱离 .dynamic-table 子树，
+   所以选择器要同时覆盖 body 下的 .dream-dialog，否则这些规则全部失效、内容挤成一行。 */
+.dynamic-table .setting-tip,
+.dream-dialog .setting-tip {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--color-text-secondary);
+}
+/* 列设置弹窗里的序号列开关区：会话级设置，不写入后端列配置 */
+.dynamic-table .index-setting,
+.dream-dialog .index-setting {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: var(--color-bg);
+  border-radius: var(--radius-base);
+}
+.dynamic-table .index-setting-title,
+.dream-dialog .index-setting-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.dynamic-table .index-option,
+.dream-dialog .index-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.dynamic-table .index-setting .setting-tip,
+.dream-dialog .index-setting .setting-tip {
+  flex-basis: 100%;
+  margin-top: -4px;
+}
+
+/* 表头默认居中：只兜底未显式指定对齐的表头。
+   排除 is-left 后，align='left' 的列（如树形首列）表头才能真正靠左；
+   is-center 本来就是居中，命中本规则结果不变；is-right 保持右对齐。 */
+.el-table th.el-table__cell:not(.is-right):not(.is-left) {
+  text-align: center;
+}
+
+/* 显式左对齐表头：不依赖 Element 的默认 text-align，树形首列（展开箭头 + 层级缩进）靠左 */
+.el-table th.el-table__cell.is-left {
+  text-align: left;
+}
+
+/* 多列组合排序：Element 只允许一个 sortingColumn，DynamicTable 回填每列排序态后，
+   给参与排序的表头补一层主色底，左上角序号即 ORDER BY 的先后顺序（2 列以上才显示序号）。
+   序号直接由 class 名生成 CSS 内容，不依赖 CSS 变量，明暗主题与旧浏览器都一致。 */
+.dynamic-table .el-table th.is-dynamic-sort {
+  position: relative;
+  background: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.08);
+}
+.dynamic-table .el-table th[class*='is-dynamic-sort-priority-']::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--el-color-primary, #409eff);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+  content: '';
+}
+@for $i from 1 through 9 {
+  .dynamic-table .el-table th.is-dynamic-sort-priority-#{$i}::after {
+    content: '#{$i}';
+  }
+}
+
+/* 数据列表字号：全局 size=small 会让 Element 表格降到 12px，这里统一回到 14px；
+   单元格上下留白同步放松，避免字号变大后仍挤在 small 的 8px 行距里。
+   列设置弹窗里的 size=mini 配置表不在覆盖范围，保持紧凑。 */
+.el-table.el-table--small {
+  font-size: 14px;
+}
+.el-table.el-table--small th.el-table__cell,
+.el-table.el-table--small td.el-table__cell {
+  padding: 10px 0;
+}
+
+/* 中英文「字号相同却差一号」：全局字体栈里西文命中 Segoe UI、中文回退微软雅黑/苹方，
+   Segoe UI 的 x-height 明显更小，所以英文与数字看着比汉字小。列表统一用同一套中文字体，
+   其西文字形与汉字字面高度匹配，14px 下中英文观感一致；只作用于表格，不影响其它 UI。 */
+.el-table .cell {
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* 单元格渲染（DynamicTable/TableCell 按列定义出效果，跨页统一走全局样式） */
+/* ===== 核心布局：flex 让文本自动 ellipsis + CopyText 图标固定右端始终可见 ===== */
+.table-cell {
+  /* 块级 flex：inline-flex 会作为行内盒按基线对齐 .cell 的 line-height，
+     图片列因此被顶到上方、下方留空隙；块级 flex 不受行内基线影响 */
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+
+  /* 文本 span：占满剩余空间，溢出省略；CopyText 图标 flex:none 永远贴右端 */
+  > span:not(.cell-copy):not(.cell-images) {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 可点击列：主色文字 + 手型，点击行为由业务通过 @cell-click 实现 */
+  .cell-link {
+    color: var(--el-color-primary, #409eff);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  /* tag / image 自带观感，可点击时只加手型，不变色 */
+  .cell-clickable {
+    cursor: pointer;
+  }
+
+  /* 头像/图片列：缩略图，点开看原图由 el-image 的预览负责 */
+  .cell-images {
+    position: relative;
+    /* inline-flex + 垂直居中：缩略图在单元格内上下居中，不再偏上 */
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    /* 外层 .table-cell 是 flex 容器，text-align:center 不会移动 flex 子项；
+       左右 auto 外边距让缩略图在列内真正水平居中 */
+    margin: 0 auto;
+    /* 缩略图是 inline 元素，不清掉行高会在单元格底部留一条空隙 */
+    line-height: 0;
+  }
+  .cell-image {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    vertical-align: middle;
+
+    /* el-image 内部 img 默认 inline，会产生基线间隙导致视觉偏上 */
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  /* 图片解析中/失败的占位：与缩略图同尺寸，避免抖动 */
+  .cell-image--empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-fill-light, #f5f7fa);
+    color: var(--color-text-placeholder, #c0c4cc);
+    font-size: 16px;
+  }
+  /* 多图的「+N」角标：只做提示，点击穿透到缩略图照样开预览 */
+  .cell-image-count {
+    position: absolute;
+    right: -8px;
+    bottom: -3px;
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 15px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+
+  /* CopyText 图标：零伸缩，永远不被文本挤掉；Element 图标字形自带留白，
+     显式放大到 16px 并用 padding 扩出点击热区；颜色跟随主题主色（CopyText 组件内定义） */
+  .cell-copy {
+    flex: none;
+    margin-left: 4px;
+    padding: 2px;
+    font-size: 16px;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+}
+/* el-switch 在 flex 容器里也强制不被压缩 */
+.table-cell > .el-switch {
+  flex: none;
+}
+
+/* 分页条 */
+.pagination-container {
+  margin-top: 15px;
+  text-align: right;
+}
+
+/* ===== 列表页布局：分页贴底 + 表内滚动 + 表头固定 =====
+   列表页根容器带 .list-page，撑满内容区并串起一条 flex 高度链；
+   其它 .app-card（首页、组件示例页等）仍是普通文档流，整页照常滚动。 */
+.app-main > .app-card.list-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+/* 查询区按内容定高，不参与剩余空间分配 */
+.app-card.list-page > .collapse-ct,
+.app-card.list-page > .search-form-wrap {
+  flex: none;
+}
+.app-card.list-page > .dynamic-table {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.dynamic-table > .table-toolbar,
+.dynamic-table > .pagination-container {
+  flex: none;
+}
+/* 表格吃掉剩余高度，数据少时留白在这里，分页自然落到列表底部；
+   el-table 拿到固定高度后由表体独立滚动，表头、工具栏、查询区都不跟着走 */
+.dynamic-table > .table-body {
+  flex: 1;
+  min-height: 0;
+}
+/* 表体滚到边界时不要把滚动传递给外层内容区 */
+.dynamic-table .el-table__body-wrapper {
+  overscroll-behavior: contain;
+}
+
+/* 表单弹窗通用：标签保持单行；查看态收紧行距并弱化标签，形成描述列表观感 */
+.el-form .el-form-item__label {
+  white-space: nowrap;
+}
+.form-view .el-form-item {
+  margin-bottom: 10px;
+}
+.form-view .el-form-item__label {
+  color: var(--color-text-secondary, #909399);
+  font-weight: 400;
+}
+
+/* 详情展示统一走 components/DetailView（16px 正文 + 1.65 行高），原 .log-detail 全局样式已收编进组件 */
+
+/* 悬浮提示统一样式：表格超长单元格（show-overflow-tooltip）、标签页标题、
+   折叠侧边栏菜单名、工具栏图标按钮共用同一套气泡。
+   Element 默认没有 max-width，长文本会一路撑满屏宽且行高只有 1.2，这里收紧成可读的段落。 */
+.el-tooltip__popper {
+  max-width: 420px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.7;
+  /* 保留数据里的换行，同时在 max-width 内自动折行 */
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+/* 内容区全屏（表格工具栏的全屏按钮）：隐藏导航与标签，正文铺满整屏 */
+body.content-fullscreen {
+  /* ColumnsMenu/Sidebar 在布局层统一带 sidebar-container 类 */
+  .sidebar-container,
+  .navbar,
+  .topnav,
+  .tags-view-container {
+    display: none;
+  }
+}
+
+/* 侧边栏折叠弹出的子菜单：渲染在 body 下，Element 会用 JS 内联 hover 背景色，需 !important 覆盖 */
+.el-menu--popup {
+  padding: 6px;
+
+  .el-menu-item {
+    border-radius: 6px;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--el-color-primary, #409eff) 50%, transparent) !important;
+      color: var(--color-sidebar-text-active) !important;
+    }
+    &.is-active {
+      background-color: var(--el-color-primary, #409eff) !important;
+      color: #ffffff !important;
+    }
+  }
+}
+
+/* 深色模式下 Element UI 组件适配（局部覆盖，避免大面积侵入） */
+html[theme='dark'] {
+  .el-card,
+  .el-table,
+  .el-table__expanded-cell,
+  .el-table th.el-table__cell,
+  .el-table tr,
+  .el-form-item__label {
+    background: var(--color-card-bg);
+    color: var(--color-text);
+  }
+
+  .el-table td.el-table__cell,
+  .el-table th.el-table__cell.is-leaf {
+    border-bottom-color: var(--color-border);
+  }
+  .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .el-table::before,
+  .el-table--border::after,
+  .el-table--group::after {
+    background-color: var(--color-border);
+  }
+
+  .el-input__inner,
+  .el-textarea__inner {
+    background: var(--color-card-bg);
+    color: var(--color-text);
+    border-color: var(--color-border);
+  }
+  .el-input__inner::placeholder,
+  .el-textarea__inner::placeholder {
+    color: var(--color-text-placeholder);
+  }
+
+  .el-dialog,
+  .el-drawer,
+  .el-message-box {
+    background: var(--color-card-bg);
+  }
+  .el-dialog__title,
+  .el-dialog__body,
+  .el-message-box__title,
+  .el-message-box__content {
+    color: var(--color-text);
+  }
+
+  .el-dropdown-menu,
+  .el-select-dropdown,
+  .el-picker-panel,
+  .el-cascader__dropdown {
+    background: var(--color-card-bg);
+    border-color: var(--color-border);
+  }
+  .el-dropdown-menu__item,
+  .el-select-dropdown__item,
+  .el-cascader-node {
+    color: var(--color-text);
+  }
+  .el-dropdown-menu__item:not(.is-disabled):hover,
+  .el-select-dropdown__item.hover {
+    background: var(--color-bg);
+  }
+
+  .el-pagination {
+    background: transparent;
+  }
+  .el-pagination .el-pagination__total,
+  .el-pagination .el-pagination__jump,
+  .el-radio__label,
+  .el-checkbox__label {
+    color: var(--color-text-secondary);
+  }
+
+  /* ===== 以下补齐：Element 把浅色写死、且项目确实在用的控件 ===== */
+
+  /* 默认按钮（无 type）写死 #FFF/#DCDFE6/#606266。size 修饰符与 type 同用 el-button-- 前缀，
+     全局 size=small 下几乎每个按钮都带 el-button--small，所以只能逐个 :not 排类型，
+     不能用 [class*=el-button--]（那样会一条都不命中） */
+  .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info):not(.el-button--text) {
+    background-color: var(--color-card-bg);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+
+    &:hover,
+    &:focus {
+      color: var(--el-color-primary, #409eff);
+      border-color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.5);
+      background-color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.12);
+    }
+    &.is-disabled,
+    &.is-disabled:hover,
+    &.is-disabled:focus {
+      color: var(--color-text-placeholder);
+      background-color: var(--color-bg);
+      border-color: var(--color-border-light);
+    }
+  }
+
+  /* plain 按钮底色写死 #f0f9eb/#fdf6ec/#fef0f0/#f4f4f5，换成同语义色的低透明度 */
+  .el-button--success.is-plain { background-color: rgba(103, 194, 58, 0.16); border-color: rgba(103, 194, 58, 0.5); }
+  .el-button--warning.is-plain { background-color: rgba(230, 162, 60, 0.16); border-color: rgba(230, 162, 60, 0.5); }
+  .el-button--danger.is-plain { background-color: rgba(245, 108, 108, 0.16); border-color: rgba(245, 108, 108, 0.5); }
+  .el-button--info.is-plain { background-color: rgba(144, 147, 153, 0.18); border-color: rgba(144, 147, 153, 0.5); }
+
+  /* 表格上的 loading 遮罩写死 rgba(255,255,255,.9)，深色下会糊一层白纱；取 --color-bg 的 rgb */
+  .el-loading-mask {
+    background-color: rgba(16, 18, 22, 0.75);
+  }
+
+  /* 未选中态的勾选框/单选框、单选按钮组、数字框加减键、禁用输入框、开关未选中槽 */
+  .el-radio__inner,
+  .el-checkbox__inner,
+  .el-radio-button__inner {
+    background-color: var(--color-card-bg);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+  }
+  .el-input-number__decrease,
+  .el-input-number__increase {
+    background: var(--color-bg);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+  }
+  .el-input.is-disabled .el-input__inner,
+  .el-textarea.is-disabled .el-textarea__inner {
+    background-color: var(--color-bg);
+    border-color: var(--color-border-light);
+    color: var(--color-text-placeholder);
+  }
+  .el-switch__core {
+    background-color: var(--color-bg);
+    border-color: var(--color-border);
+  }
+  .el-switch__label {
+    color: var(--color-text-secondary);
+    &.is-active { color: var(--el-color-primary, #409eff); }
+  }
+
+  /* 面包屑：顶栏常驻 */
+  .el-breadcrumb__inner {
+    color: var(--color-text-secondary);
+    a { color: var(--color-text); }
+  }
+  .el-breadcrumb__separator {
+    color: var(--color-text-placeholder);
+  }
+
+  /* 分页 background 模式：通用 Pagination 组件写死了 background 属性，页码块默认 #f4f4f5 */
+  .el-pagination.is-background .el-pager li,
+  .el-pagination.is-background .btn-prev,
+  .el-pagination.is-background .btn-next {
+    background-color: var(--color-card-bg);
+    color: var(--color-text-secondary);
+  }
+
+  /* 日期/时间面板：外层背景已有规则，这里补文字、表头与内层子面板 */
+  .el-picker-panel {
+    color: var(--color-text-secondary);
+  }
+  .el-picker-panel__footer,
+  .el-time-panel {
+    background-color: var(--color-card-bg);
+    border-color: var(--color-border);
+  }
+  .el-date-table th,
+  .el-picker-panel__icon-btn {
+    color: var(--color-text-secondary);
+  }
+  /* 区间选择（SearchField 的 daterange）内层 input 不是 .el-input__inner，外层规则命不中 */
+  .el-date-editor .el-range-input {
+    background-color: transparent;
+    color: var(--color-text);
+  }
+  .el-date-editor .el-range-separator,
+  .el-date-editor .el-range__icon,
+  .el-date-editor .el-range__close-icon {
+    color: var(--color-text-secondary);
+  }
+
+  /* 取色器：面板白底挂在 .el-color-picker__panel 上，不是 .el-color-dropdown */
+  .el-color-picker__trigger,
+  .el-color-picker__color {
+    border-color: var(--color-border);
+  }
+  .el-color-picker__panel {
+    background-color: var(--color-card-bg);
+    border-color: var(--color-border);
+  }
+  .el-color-dropdown__value {
+    color: var(--color-text-secondary);
+  }
+
+  /* 标签：浅底换成语义色低透明度，主色标签直接跟 --el-color-primary；effect=dark 的实心标签不动 */
+  .el-tag:not(.el-tag--dark) {
+    background-color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.16);
+    border-color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.45);
+    color: var(--el-color-primary, #409eff);
+  }
+  .el-tag--success:not(.el-tag--dark) { background-color: rgba(103, 194, 58, 0.16); border-color: rgba(103, 194, 58, 0.45); color: #95d475; }
+  .el-tag--warning:not(.el-tag--dark) { background-color: rgba(230, 162, 60, 0.16); border-color: rgba(230, 162, 60, 0.45); color: #ebb563; }
+  .el-tag--danger:not(.el-tag--dark) { background-color: rgba(245, 108, 108, 0.16); border-color: rgba(245, 108, 108, 0.45); color: #f78989; }
+  .el-tag--info:not(.el-tag--dark) { background-color: rgba(144, 147, 153, 0.18); border-color: rgba(144, 147, 153, 0.45); color: #a6a9ad; }
+
+  /* 树 / 描述列表 / 气泡 / 通知 / 轻提示 / 提示条 / 进度 / 分割线 / 带边框表格 */
+  .el-tree {
+    background-color: transparent;
+    color: var(--color-text-secondary);
+  }
+  .el-tree-node__content:hover {
+    background-color: var(--color-bg);
+  }
+  .el-descriptions {
+    background-color: transparent;
+    color: var(--color-text);
+  }
+  .el-descriptions-item__cell {
+    border-color: var(--color-border-light);
+  }
+  .el-descriptions-item__label.is-bordered-label {
+    background-color: var(--color-bg);
+    color: var(--color-text-secondary);
+  }
+  .el-popover {
+    background-color: var(--color-card-bg);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+  }
+  .el-notification {
+    background-color: var(--color-card-bg);
+    border-color: var(--color-border);
+  }
+  .el-notification__title { color: var(--color-text); }
+  .el-notification__content { color: var(--color-text-secondary); }
+  .el-message {
+    background-color: var(--color-card-bg);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+  }
+  .el-message--success { background-color: rgba(103, 194, 58, 0.16); border-color: rgba(103, 194, 58, 0.45); }
+  .el-message--warning { background-color: rgba(230, 162, 60, 0.16); border-color: rgba(230, 162, 60, 0.45); }
+  .el-message--error { background-color: rgba(245, 108, 108, 0.16); border-color: rgba(245, 108, 108, 0.45); }
+  .el-alert.is-light { background-color: var(--color-bg); }
+  .el-alert--success.is-light { background-color: rgba(103, 194, 58, 0.16); color: #95d475; }
+  .el-alert--warning.is-light { background-color: rgba(230, 162, 60, 0.16); color: #ebb563; }
+  .el-alert--error.is-light { background-color: rgba(245, 108, 108, 0.16); color: #f78989; }
+  .el-alert--info.is-light { background-color: rgba(144, 147, 153, 0.18); color: #a6a9ad; }
+  .el-progress__text { color: var(--color-text-secondary); }
+  .el-divider__text {
+    background-color: var(--color-card-bg);
+    color: var(--color-text);
+  }
+  .el-table--border {
+    border-color: var(--color-border);
+  }
+
+  /* ===== 再补：Element 的「状态规则」特异性更高，会反压上面 (0,2,0) 的扁平覆盖 =====
+     禁用 / 选中 / 键盘焦点这些态在 Element 里普遍写成 (0,3,0)~(0,6,0)，
+     所以这里的每一条都把状态链照抄并多带一个 class。 */
+
+  /* 禁用未选中：Element 写死 #edf2fc / #F5F7FA 浅底 */
+  .el-checkbox__input.is-disabled .el-checkbox__inner,
+  .el-radio__input.is-disabled .el-radio__inner {
+    background-color: var(--color-border-light);
+    border-color: var(--color-border);
+  }
+  /* 禁用但已选中/半选：Element 写死 #F2F6FC */
+  .el-checkbox__input.is-disabled.is-checked .el-checkbox__inner,
+  .el-checkbox__input.is-disabled.is-indeterminate .el-checkbox__inner,
+  .el-radio__input.is-disabled.is-checked .el-radio__inner {
+    background-color: var(--color-border);
+    border-color: var(--color-border);
+  }
+  /* 里面的勾/点：禁用半选块 (#C0C4CC)、禁用选中点 (#F5F7FA) 换成占位符灰 */
+  .el-checkbox__input.is-disabled.is-indeterminate .el-checkbox__inner::before,
+  .el-radio__input.is-disabled.is-checked .el-radio__inner::after {
+    background-color: var(--color-text-placeholder);
+  }
+
+  /* 单选按钮组禁用：Element 写死 #FFF 底 + #EBEEF5 边，选中禁用再叠 #F2F6FC */
+  .el-radio-button__orig-radio:disabled + .el-radio-button__inner {
+    background-color: var(--color-bg);
+    border-color: var(--color-border-light);
+    color: var(--color-text-placeholder);
+  }
+  .el-radio-button__orig-radio:disabled:checked + .el-radio-button__inner {
+    background-color: var(--color-border-light);
+  }
+
+  /* 数字框加减键禁用：Element 写死 #E4E7ED，hover 态还要再盖一层 */
+  .el-input-number.is-disabled .el-input-number__decrease,
+  .el-input-number.is-disabled .el-input-number__increase,
+  .el-input-number.is-disabled .el-input-number__decrease:hover,
+  .el-input-number.is-disabled .el-input-number__increase:hover {
+    background-color: var(--color-bg);
+    border-color: var(--color-border-light);
+    color: var(--color-border);
+  }
+
+  /* 下拉里的禁用输入框：Element 用 (0,5,0) 的 hover 规则盖浅边框 */
+  .el-select .el-input.is-disabled .el-input__inner:hover {
+    border-color: var(--color-border-light);
+  }
+
+  /* 键盘焦点态：树节点 (0,3,0)、下拉菜单项 (0,2,0) 都写死浅色底 */
+  .el-tree-node:focus > .el-tree-node__content {
+    background-color: var(--color-bg);
+  }
+  .el-dropdown-menu__item:focus {
+    background: var(--color-bg);
+  }
+
+  /* 带边框描述列表的单元格边框走 .is-bordered 链，扁平覆盖够不着 */
+  .el-descriptions .is-bordered .el-descriptions-item__cell {
+    border-color: var(--color-border-light);
+  }
+
+  /* primary 的 plain 底色来自注入表里的 mix(primary, #fff, 0.9)，深色下是一整块浅蓝 */
+  .el-button.is-plain.el-button--primary {
+    background-color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.16);
+    border-color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.45);
+    color: var(--el-color-primary, #409eff);
+  }
+
+  /* plain 按钮禁用态：Element 按 type 写死 #f0f9eb/#fdf6ec/#fef0f0/#f4f4f5/#ecf5ff */
+  .el-button.is-plain.is-disabled,
+  .el-button.is-plain.is-disabled:hover,
+  .el-button.is-plain.is-disabled:focus,
+  .el-button.is-plain.is-disabled:active {
+    background-color: var(--color-bg);
+    border-color: var(--color-border-light);
+    color: var(--color-text-placeholder);
+  }
+
+  /* 气泡尖角：Element 按 4 个方位把 #FFF/#EBEEF5 写死在 border-*-color 上，
+     深色下面板改黑了、尖角还是白三角。照抄方位链，多带一个 [theme=dark] 属性 */
+  .el-popper[x-placement^='top'] .popper__arrow { border-top-color: var(--color-border); }
+  .el-popper[x-placement^='top'] .popper__arrow::after { border-top-color: var(--color-card-bg); }
+  .el-popper[x-placement^='bottom'] .popper__arrow { border-bottom-color: var(--color-border); }
+  .el-popper[x-placement^='bottom'] .popper__arrow::after { border-bottom-color: var(--color-card-bg); }
+  .el-popper[x-placement^='left'] .popper__arrow { border-left-color: var(--color-border); }
+  .el-popper[x-placement^='left'] .popper__arrow::after { border-left-color: var(--color-card-bg); }
+  .el-popper[x-placement^='right'] .popper__arrow { border-right-color: var(--color-border); }
+  .el-popper[x-placement^='right'] .popper__arrow::after { border-right-color: var(--color-card-bg); }
+}
+
+/* ==========================================================================
+   主色跟随补齐：Element 的 theme-chalk 里 #409EFF 是写死的（149 条规则），
+   运行时注入表 #el-theme 只盖住了「常驻态」（选中、聚焦、主按钮），
+   下面这些「交互态 / 派生色」切换主色后仍是默认蓝。
+   选择器照抄 Element 原样 → 特异性相等，靠文档顺序决胜（dist/index.html 里
+   chunk-vendors.css 早于 app.css，注入表再排在最后）。
+   ========================================================================== */
+
+/* 文字按钮：表格行操作、查询区展开收起都用它（Element 写死 #409EFF / hover #66b1ff） */
+.el-button--text {
+  color: var(--el-color-primary, #409eff);
+}
+.el-button--text:hover,
+.el-button--text:focus {
+  color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.8);
+  border-color: transparent;
+  background-color: transparent;
+}
+
+/* 默认（无 type）按钮 hover/focus/active：写死 #409EFF/#c6e2ff/#ecf5ff/#3a8ee6。
+   类型按钮与禁用态靠 :not 链挡掉（size 与 type 同前缀，不能用 [class*=]）；
+   深色模式有自己一套 hover 底色，所以这组只在非深色下接管背景 */
+html:not([theme='dark']) .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info):not(.el-button--text):not(.is-disabled) {
+  &:hover,
+  &:focus {
+    color: var(--el-color-primary, #409eff);
+    border-color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.5);
+    background-color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.12);
+  }
+  &:active {
+    color: var(--el-color-primary, #409eff);
+    border-color: var(--el-color-primary, #409eff);
+  }
+}
+
+/* 勾选框/单选框常态 hover 的描边（Element 写死主色，选中态仍由注入表负责） */
+.el-checkbox__inner:hover,
+.el-radio__inner:hover {
+  border-color: var(--el-color-primary, #409eff);
+}
+
+/* 单选按钮组：注入表完全没有 radio-button，选中和键盘光圈都还是默认蓝 */
+.el-radio-button__inner:hover {
+  color: var(--el-color-primary, #409eff);
+}
+.el-radio-button__orig-radio:checked + .el-radio-button__inner {
+  background-color: var(--el-color-primary, #409eff);
+  border-color: var(--el-color-primary, #409eff);
+  box-shadow: -1px 0 0 0 var(--el-color-primary, #409eff);
+}
+.el-radio-button:focus:not(.is-focus):not(:active):not(.is-disabled) {
+  box-shadow: 0 0 2px 2px var(--el-color-primary, #409eff);
+}
+
+/* 下拉框展开态：Element 用 (0,3,0) 的选择器，注入表里那条扁平 focus 盖不住 */
+.el-select .el-input.is-focus .el-input__inner {
+  border-color: var(--el-color-primary, #409eff);
+}
+
+/* 弹层右上角关闭按钮 hover/聚焦（对话框、确认框都是常驻组件） */
+.el-dialog__headerbtn:hover .el-dialog__close,
+.el-dialog__headerbtn:focus .el-dialog__close,
+.el-message-box__headerbtn:hover .el-message-box__close,
+.el-message-box__headerbtn:focus .el-message-box__close {
+  color: var(--el-color-primary, #409eff);
+}
+
+/* 分页：按钮、页码 hover、每页条数选择框 hover。
+   :not(.active) 是必须的——否则 hover 会把「当前页」的主色底 + 白字画成同色 */
+.el-pagination button:hover,
+.el-pager li:not(.active):hover {
+  color: var(--el-color-primary, #409eff);
+}
+.el-pagination__sizes .el-input .el-input__inner:hover {
+  border-color: var(--el-color-primary, #409eff);
+}
+
+/* 面包屑非末级是路由链接，hover 走主色 */
+.el-breadcrumb__inner a:hover,
+.el-breadcrumb__inner.is-link:hover {
+  color: var(--el-color-primary, #409eff);
+}
+
+/* 数字框加减键 hover 本身，以及它连带高亮输入框描边的那条兄弟选择器 */
+.el-input-number__decrease:hover,
+.el-input-number__increase:hover {
+  color: var(--el-color-primary, #409eff);
+}
+.el-input-number__decrease:hover:not(.is-disabled) ~ .el-input .el-input__inner:not(.is-disabled),
+.el-input-number__increase:hover:not(.is-disabled) ~ .el-input .el-input__inner:not(.is-disabled) {
+  border-color: var(--el-color-primary, #409eff);
+}
+
+/* 日期/时间面板：列表页的时间区间查询天天用，面板里的 hover/今天/确定仍是默认蓝。
+   只挑 hover 与文字态，选中格（current/start/end/selected）继续交给注入表的底色 */
+.el-date-picker__header-label.active,
+.el-date-picker__header-label:hover,
+.el-picker-panel__icon-btn:hover,
+.el-picker-panel__shortcut:hover,
+.el-date-table td.available:hover,
+.el-date-table td.today span,
+.el-month-table td.today .cell,
+.el-month-table td.current:not(.disabled) .cell,
+.el-month-table td .cell:hover,
+.el-year-table td.today .cell,
+.el-year-table td.current:not(.disabled) .cell,
+.el-year-table td .cell:hover,
+.el-time-panel__btn.confirm,
+.el-time-spinner__arrow:hover {
+  color: var(--el-color-primary, #409eff);
+}
+
+/* 表头排序三角：DirectionTable 的列可排序时用的是 border 色 */
+.el-table .ascending .sort-caret.ascending {
+  border-bottom-color: var(--el-color-primary, #409eff);
+}
+.el-table .descending .sort-caret.descending {
+  border-top-color: var(--el-color-primary, #409eff);
+}
+
+/* 无 type 的标签（字典标签未配颜色时就是这个态）底色写死 #ecf5ff、文字写死主色蓝。
+   排除链要挡住有类型的、plain 和 dark 效果的，否则会把它们的配色一起带跑；
+   边框不写——Element 自己用 .el-tag:not(.is-hit){border-color:transparent} 让浅色标签无边框 */
+.el-tag:not(.el-tag--dark):not(.el-tag--plain):not(.el-tag--success):not(.el-tag--info):not(.el-tag--warning):not(.el-tag--danger) {
+  background-color: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.16);
+  color: var(--el-color-primary, #409eff);
+}
+
+/* ==========================================================================
+   顶部导航弹层：用户下拉 / 全局搜索
+   el-dropdown-menu 与 el-dialog 都挂在 body 下，Navbar 的 scoped 样式够不着，
+   这里用全局类名收口；颜色全部走主题令牌，明暗与护眼主题自动适配。
+   ========================================================================== */
+
+/* 用户下拉：头部身份卡 + 圆角菜单项 */
+.nav-user-dropdown {
+  min-width: 200px;
+  padding: 6px !important;
+  border-radius: 10px !important;
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+    padding: 8px 10px 12px;
+    list-style: none;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+  .user-card-info { min-width: 0; }
+  .user-card-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .user-card-role {
+    margin-top: 3px;
+    max-width: 140px;
+    font-size: 12px;
+    color: var(--color-text-placeholder);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .el-dropdown-menu__item {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    line-height: 34px;
+    border-radius: 6px;
+    font-size: 13px;
+
+    i { margin-right: 8px; font-size: 15px; }
+  }
+  /* Element 的分隔项用 ::before 遮罩；上面把菜单项改成了 flex，这个伪元素会变成
+     第一个 flex item，其左右负 margin 会把「退出登录」的图标挤偏出菜单，故移除。
+     分隔线由 border-top + margin-top 实现，遮罩去掉后视觉不变。 */
+  .el-dropdown-menu__item--divided {
+    margin-top: 4px;
+    border-top-color: var(--color-border-light);
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* 全局搜索：无 header 的轻量模态框，输入框与结果列表连成一体 */
+.nav-search-dialog {
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.16);
+
+  .el-dialog__header { display: none; }
+  .el-dialog__body { padding: 0; }
+}
+.nav-search-input .el-input__inner {
+  height: 54px;
+  line-height: 54px;
+  padding-left: 38px;
+  font-size: 15px;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-border-light);
+  border-radius: 0;
+}
+.nav-search-input .el-input__prefix {
+  font-size: 17px;
+  color: var(--color-text-placeholder);
+}
+.nav-search-results {
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 8px;
+}
+.nav-search-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  > i:first-child {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    font-size: 15px;
+    color: var(--color-text-secondary);
+    background: var(--color-bg);
+  }
+  .search-item-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .search-item-title { font-size: 14px; color: var(--color-text); }
+  .search-item-path {
+    font-size: 12px;
+    color: var(--color-text-placeholder);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  > .el-icon-right { font-size: 13px; color: var(--color-text-placeholder); }
+
+  &:hover,
+  &.active {
+    background: color-mix(in srgb, var(--el-color-primary, #409eff) 10%, transparent);
+  }
+  &.active {
+    .search-item-title,
+    > i:first-child { color: var(--el-color-primary, #409eff); }
+  }
+}
+.nav-search-empty {
+  padding: 36px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-placeholder);
+}
+.nav-search-footer {
+  display: flex;
+  gap: 16px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--color-text-placeholder);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border-light);
+
+  kbd {
+    display: inline-block;
+    min-width: 18px;
+    padding: 0 4px;
+    margin-right: 2px;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+    color: var(--color-text-secondary);
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+  }
+}

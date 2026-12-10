@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dream.standalone.system.user.mapper.SysUserMapper">
+
+    <!-- 用户字段语义：account=登录账号、user_name=显示名称、real_name=真实姓名；不设昵称列 -->
+    <resultMap id="BaseResultMap" type="com.dream.standalone.system.user.entity.SysUser">
+        <id column="id" property="id"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="account" property="account"/>
+        <result column="user_name" property="userName"/>
+        <result column="real_name" property="realName"/>
+        <result column="password" property="password"/>
+        <result column="salt" property="salt"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="avatar" property="avatar"/>
+        <result column="gender" property="gender"/>
+        <result column="login_ip" property="loginIp"/>
+        <result column="login_time" property="loginTime"/>
+        <result column="pwd_update_time" property="pwdUpdateTime"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, dept_id, account, user_name, real_name, password, salt, email, phone,
+        avatar, gender, login_ip, login_time, pwd_update_time,
+        status, create_by, create_time, update_by, update_time, deleted
+    </sql>
+
+    <!-- 登录按 account 查；登录时租户上下文尚未建立，同名跨租户命中多行由调用方取首行 -->
+    <select id="selectByAccount" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_user
+        WHERE account = #{account}
+    </select>
+
+    <select id="selectByPhone" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_user
+        WHERE phone = #{phone} AND deleted = 0
+    </select>
+
+    <select id="selectRoleIdsByUserId" resultType="java.lang.String">
+        SELECT ur.role_id FROM sys_user_role ur
+        INNER JOIN sys_user u ON u.id = ur.user_id
+        WHERE ur.user_id = #{userId}
+    </select>
+
+    <insert id="insertUserRoles">
+        INSERT INTO sys_user_role (user_id, role_id) VALUES
+        <foreach collection="roleIds" item="roleId" separator=",">
+            (#{userId}, #{roleId})
+        </foreach>
+    </insert>
+
+    <delete id="deleteUserRoles">
+        DELETE FROM sys_user_role ur
+        WHERE ur.user_id = #{userId}
+          AND EXISTS (
+            SELECT 1 FROM sys_user u
+            WHERE u.id = ur.user_id AND u.tenant_id = #{tenantId}
+          )
+    </delete>
+
+    <select id="selectAllUserRoles" resultType="com.dream.standalone.system.user.entity.SysUserRole">
+        SELECT id, user_id, role_id, create_by, create_time
+        FROM sys_user_role
+    </select>
+
+    <select id="selectUsersByRoleId" resultMap="BaseResultMap">
+        SELECT u.id, u.dept_id, u.account, u.user_name, u.real_name, u.email, u.phone,
+               u.avatar, u.gender, u.status, u.create_time
+        FROM sys_user u
+        INNER JOIN sys_user_role ur ON ur.user_id = u.id
+        WHERE ur.role_id = #{roleId} AND u.deleted = 0
+        ORDER BY u.account
+    </select>
+
+    <!-- 用户字典数据源专用：按本批 ID 一次取回完整白名单属性包
+         （不含 password/salt；含已逻辑删除用户，历史创建人也要显示名称；
+           数据权限按语句白名单放行，租户隔离仍由租户插件注入） -->
+    <select id="selectAttrsByIds" resultMap="BaseResultMap">
+        SELECT id, account, user_name, real_name, phone, avatar, dept_id
+        FROM sys_user
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+</mapper>

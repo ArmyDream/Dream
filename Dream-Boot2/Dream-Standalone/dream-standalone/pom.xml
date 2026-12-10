@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.dream</groupId>
+        <artifactId>dream-common</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>dream-standalone</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <description>
+        dream-standalone 单机启动模块，依赖 dream-common 模块
+    </description>
+
+    <properties>
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.dream</groupId>
+            <artifactId>dream-common-framework</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.dream</groupId>
+            <artifactId>dream-common-advice</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.dream</groupId>
+            <artifactId>dream-common-data</artifactId>
+        </dependency>
+
+<!--        多数据源 需要自行引入，注意修改配置-->
+      <!--  <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>dynamic-datasource-spring-boot-starter</artifactId>
+        </dependency>-->
+
+        <!-- 官方分页等内部拦截器所在模块（-4.9 变体兼容 JDK 8，版本在 com.dream:dream 统一管理） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser-4.9</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.dream</groupId>
+            <artifactId>dream-common-security</artifactId>
+        </dependency>
+
+        <!-- 文件上传模块（本地 / FastDFS 等存储自动装配） -->
+        <dependency>
+            <groupId>com.dream</groupId>
+            <artifactId>dream-common-file</artifactId>
+        </dependency>
+
+        <!-- FastDFS 客户端：dream-common-file 中为 optional，需业务侧显式引入才会装配 fast 存储 -->
+        <dependency>
+            <groupId>com.github.tobato</groupId>
+            <artifactId>fastdfs-client</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+        </dependency>
+
+        <!-- 阿里开源的数据库连接池 -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid-spring-boot-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.dream</groupId>
+            <artifactId>dream-common-generator</artifactId>
+            <!--            打包时 使用 provided -->
+            <!--            <scope>provided</scope>-->
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <finalName>${project.artifactId}</finalName>
+        <resources>
+            <!-- 默认资源目录 -->
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- Mapper XML 与接口同包（xml 子目录），需纳入 classpath -->
+            <resource>
+                <directory>src/main/java</directory>
+                <includes>
+                    <include>**/mapper/xml/*Mapper.xml</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

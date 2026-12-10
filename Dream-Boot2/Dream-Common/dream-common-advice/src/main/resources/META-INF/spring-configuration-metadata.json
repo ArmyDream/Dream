@@ -1,0 +1,108 @@
+{
+  "groups": [
+    {
+      "name": "dream.advice.exception",
+      "description": "全局异常处理器配置",
+      "type": "com.dream.common.advice.handler.GlobalExceptionHandler",
+      "sourceType": "com.dream.common.advice.handler.GlobalExceptionHandler"
+    },
+    {
+      "name": "dream.advice.response",
+      "description": "全局统一响应包装处理器配置",
+      "type": "com.dream.common.advice.handler.GlobalResponseHandler",
+      "sourceType": "com.dream.common.advice.handler.GlobalResponseHandler"
+    }
+  ],
+  "properties": [
+    {
+      "name": "dream.advice.exception.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用全局异常处理器。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.advice.exception.show-stack-trace",
+      "type": "java.lang.Boolean",
+      "description": "5xx 服务端异常是否在响应体中输出异常堆栈（建议仅非生产环境开启）。",
+      "defaultValue": false
+    },
+    {
+      "name": "dream.advice.exception.show-stack-trace-profiles",
+      "type": "java.lang.String",
+      "description": "允许输出异常堆栈的环境白名单，逗号分隔，支持尾部 * 通配；即使 show-stack-trace=true，未命中白名单的环境仍不输出堆栈。",
+      "defaultValue": "dev,test,local"
+    },
+    {
+      "name": "dream.advice.response.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用全局统一响应包装处理器。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.advice.response.include-metadata",
+      "type": "java.lang.Boolean",
+      "description": "是否在响应体中补充 timestamp、path 元数据。",
+      "defaultValue": true
+    },
+    {
+      "name": "dream.advice.response.ignore-response-path",
+      "type": "java.lang.String",
+      "description": "忽略响应路径，多个路径用英文逗号分隔，如： /swagger",
+      "defaultValue": ""
+    }
+  ],
+  "hints": [
+    {
+      "name": "dream.advice.exception.enabled",
+      "values": [
+        {
+          "value": true,
+          "description": "启用全局异常处理器（默认）。"
+        },
+        {
+          "value": false,
+          "description": "禁用全局异常处理器。"
+        }
+      ]
+    },
+    {
+      "name": "dream.advice.response.enabled",
+      "values": [
+        {
+          "value": true,
+          "description": "启用全局统一响应包装（默认）。"
+        },
+        {
+          "value": false,
+          "description": "禁用全局统一响应包装。"
+        }
+      ]
+    },
+    {
+      "name": "dream.advice.exception.show-stack-trace",
+      "values": [
+        {
+          "value": true,
+          "description": "5xx 响应体输出异常堆栈。"
+        },
+        {
+          "value": false,
+          "description": "不输出异常堆栈（默认）。"
+        }
+      ]
+    },
+    {
+      "name": "dream.advice.response.include-metadata",
+      "values": [
+        {
+          "value": true,
+          "description": "补充 timestamp、path 元数据（默认）。"
+        },
+        {
+          "value": false,
+          "description": "不补充元数据。"
+        }
+      ]
+    }
+  ]
+}

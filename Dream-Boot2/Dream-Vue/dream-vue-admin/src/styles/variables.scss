@@ -1,0 +1,146 @@
+/**
+ * 主题 CSS 变量：统一设计令牌（design token），浅色 / 深色两套
+ * 主色由 utils/theme.js 通过 --el-color-primary 动态注入到 <html>
+ * 侧边栏主题通过 .sidebar-light 覆盖默认（深色）侧边栏令牌
+ */
+
+:root,
+html[theme='light'] {
+  /* 背景 / 文字 */
+  --color-bg: #f5f7fa;
+  --color-card-bg: #ffffff;
+  --color-text: #303133;
+  --color-text-secondary: #606266;
+  --color-text-placeholder: #909399;
+
+  /* 边框 */
+  --color-border: #e4e7ed;
+  --color-border-light: #ebeef5;
+
+  /* 顶栏：高度令牌供侧栏 logo 对齐；边框/hover 走变量级联，护眼与深色主题自动适配 */
+  --navbar-height: 56px;
+  --color-header-bg: #ffffff;
+  --color-header-text: #303133;
+  --color-header-border: var(--color-border-light);
+  --color-header-hover: color-mix(in srgb, var(--color-text) 6%, transparent);
+
+  /* 侧边栏（默认深色） */
+  --color-sidebar-bg: #001529;
+  --color-sidebar-text: #bfcbd9;
+  --color-sidebar-text-active: #ffffff;
+  --color-sidebar-hover-bg: rgba(255, 255, 255, 0.1);
+  --color-sidebar-border: transparent;
+  --color-menu-active-bg: var(--el-color-primary, #409eff);
+  --color-menu-active-text: #ffffff;
+
+  /* 阴影 */
+  --shadow-card: 0 1px 2px rgba(0, 21, 41, 0.04);
+  --shadow-dropdown: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+
+  /* 圆角 */
+  --radius-base: 4px;
+  --radius-lg: 8px;
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(144, 147, 153, 0.3);
+  --scrollbar-thumb-hover: rgba(144, 147, 153, 0.5);
+}
+
+/* 护眼主题：低饱和米色，仅覆盖差异令牌，侧边栏沿用深色 */
+html[theme='eye'] {
+  --color-bg: #f3efe6;
+  --color-card-bg: #fbf9f2;
+  --color-text: #4c473c;
+  --color-text-secondary: #7a7264;
+  --color-text-placeholder: #a49c8c;
+
+  --color-border: #e3dccc;
+  --color-border-light: #ece6d6;
+
+  --color-header-bg: #fbf9f2;
+  --color-header-text: #4c473c;
+
+  --shadow-card: 0 1px 2px rgba(120, 100, 60, 0.06);
+  --shadow-dropdown: 0 2px 12px 0 rgba(120, 100, 60, 0.12);
+
+  --scrollbar-thumb: rgba(120, 110, 90, 0.3);
+  --scrollbar-thumb-hover: rgba(120, 110, 90, 0.5);
+}
+
+html[theme='dark'] {
+  --color-bg: #101216;
+  --color-card-bg: #1c1f26;
+  --color-text: #e5eaf3;
+  --color-text-secondary: #a3a6ad;
+  --color-text-placeholder: #787b82;
+
+  --color-border: #414243;
+  --color-border-light: #333335;
+
+  --color-header-bg: #1c1f26;
+  --color-header-text: #e5eaf3;
+
+  --color-sidebar-bg: #000000;
+  --color-sidebar-text: #bfcbd9;
+  --color-sidebar-text-active: #ffffff;
+  --color-sidebar-hover-bg: rgba(255, 255, 255, 0.1);
+  --color-sidebar-border: transparent;
+  --color-menu-active-bg: var(--el-color-primary, #409eff);
+  --color-menu-active-text: #ffffff;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-dropdown: 0 2px 12px 0 rgba(0, 0, 0, 0.5);
+
+  --radius-base: 4px;
+  --radius-lg: 8px;
+
+  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+}
+
+/* 浅色侧边栏主题：覆盖侧边栏相关令牌 */
+.sidebar-light {
+  --color-sidebar-bg: #ffffff;
+  --color-sidebar-text: #4b5563;
+  --color-sidebar-text-active: var(--el-color-primary, #409eff);
+  --color-sidebar-hover-bg: rgba(0, 0, 0, 0.05);
+  --color-sidebar-border: var(--color-border);
+  --color-menu-active-bg: rgba(var(--el-color-primary-rgb, 64, 158, 255), 0.12);
+  --color-menu-active-text: var(--el-color-primary, #409eff);
+}
+
+/* 藏青蓝侧边栏 */
+.sidebar-blue {
+  --color-sidebar-bg: #0d2440;
+  --color-sidebar-text: #a3b8cc;
+  --color-sidebar-text-active: #ffffff;
+  --color-sidebar-hover-bg: rgba(255, 255, 255, 0.1);
+  --color-sidebar-border: transparent;
+}
+
+/* 暗紫侧边栏 */
+.sidebar-purple {
+  --color-sidebar-bg: #241b3a;
+  --color-sidebar-text: #b3a8cc;
+  --color-sidebar-text-active: #ffffff;
+  --color-sidebar-hover-bg: rgba(255, 255, 255, 0.1);
+  --color-sidebar-border: transparent;
+}
+
+/* 墨绿侧边栏 */
+.sidebar-green {
+  --color-sidebar-bg: #122b21;
+  --color-sidebar-text: #a3c2b3;
+  --color-sidebar-text-active: #ffffff;
+  --color-sidebar-hover-bg: rgba(255, 255, 255, 0.1);
+  --color-sidebar-border: transparent;
+}
+
+/* 石墨灰侧边栏 */
+.sidebar-gray {
+  --color-sidebar-bg: #26292e;
+  --color-sidebar-text: #b3b6bb;
+  --color-sidebar-text-active: #ffffff;
+  --color-sidebar-hover-bg: rgba(255, 255, 255, 0.1);
+  --color-sidebar-border: transparent;
+}

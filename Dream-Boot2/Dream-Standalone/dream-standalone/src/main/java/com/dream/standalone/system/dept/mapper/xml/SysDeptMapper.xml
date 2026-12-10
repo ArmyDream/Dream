@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dream.standalone.system.dept.mapper.SysDeptMapper">
+
+    <resultMap id="BaseResultMap" type="com.dream.standalone.system.dept.entity.SysDept">
+        <id column="id" property="id"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="ancestors" property="ancestors"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="short_name" property="shortName"/>
+        <result column="dept_code" property="deptCode"/>
+        <result column="dept_type" property="deptType"/>
+        <result column="org_level" property="orgLevel"/>
+        <result column="area_code" property="areaCode"/>
+        <result column="leader" property="leader"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="sort_no" property="sortNo"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 列必须与 SysDept 实体对齐：缺 dept_type 会让 resolveOrg 判不出机构节点，ORG/ORG_AND_CHILD 数据权限失效 -->
+    <sql id="Base_Column_List">
+        id, parent_id, ancestors, dept_name, short_name, dept_code, dept_type, org_level, area_code,
+        leader, phone, email, sort_no, status,
+        create_by, create_time, update_by, update_time, deleted
+    </sql>
+
+    <!-- 方法名不能叫 selectByIds：BaseMapper 已注入同名语句，语句 ID 会撞 -->
+    <select id="selectDeptByIds" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sys_dept
+        WHERE id IN
+        <foreach collection="deptIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND deleted = 0
+    </select>
+
+    <!--
+        用 ancestors 前缀匹配实现子树查询，避免在 MyBatis 里写递归。
+        LIKE 的匹配串由 Service 拼好后作为参数绑定，SQL 里不写 CONCAT：
+        三参数 CONCAT 是 MySQL 专有，Oracle 的 CONCAT 只接两个参数。
+    -->
+    <select id="selectChildrenAndSelf" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sys_dept
+        WHERE (id = #{parentId}
+               OR ancestors = #{parentId}
+               OR
+               <foreach collection="ancestorPatterns" item="pattern" separator=" OR ">
+                   ancestors LIKE #{pattern}
+               </foreach>
+              )
+        AND deleted = 0
+    </select>
+
+</mapper>
