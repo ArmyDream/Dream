@@ -131,7 +131,7 @@ INSERT INTO sys_menu (id, parent_id, ancestors, menu_type, menu_name, button_lab
   ('100904', '1009', '0,1000,1009', 'F', '菜单修改', '修改', NULL, 'sys:menu:edit', 'edit', NULL, 'primary', 'list', 'el-icon-edit', NULL, NULL, NULL, 4, '0', '1', '0', '1', NULL, '0'),
   ('100905', '1009', '0,1000,1009', 'F', '菜单删除', '删除', NULL, 'sys:menu:delete', 'del', '批量删除', 'danger', 'both', 'el-icon-delete', NULL, NULL, NULL, 5, '0', '1', '0', '1', NULL, '0'),
   -- 组件测试
-  ('1010', '1000', '0,1000', 'C', '组件测试', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'el-icon-magic-stick', 'demo', 'system/demo/index', NULL, 10, '0', '1', '1', '1', NULL, '0'),
+  ('1010', '1000', '0,1000', 'C', '组件测试', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'el-icon-magic-stick', 'demo', 'system/demo/index', NULL, 10, '0', '1', '0', '1', NULL, '0'),
   -- 文件管理（sys:file）
   ('1013', '1000', '0,1000', 'C', '文件管理', NULL, 'sys:file', NULL, NULL, NULL, NULL, NULL, 'el-icon-folder-opened', 'file', 'system/file/index', NULL, 12, '0', '1', '0', '1', NULL, '0'),
   ('101301', '1013', '0,1000,1013', 'F', '文件查询', NULL, NULL, 'sys:file:list', NULL, NULL, 'primary', 'list', NULL, NULL, NULL, NULL, 1, '0', '1', '0', '1', NULL, '0'),
